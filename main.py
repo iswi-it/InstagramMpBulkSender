@@ -133,23 +133,27 @@ def load_message(filepath: str) -> str:
 
 
 def load_profiles(filepath: str) -> list:
-    """Load target profile usernames from CSV."""
+    """Load profile usernames and university names from CSV."""
     path = Path(filepath)
     if not path.exists():
         console.print(f"[error]Profile file not found: {filepath}[/]")
         sys.exit(1)
 
     profiles = []
-    with open(path, "r", encoding="utf-8") as f:
+    with open(path, "r", encoding="utf-8-sig", newline="") as f:
         reader = csv.reader(f)
         for row in reader:
             if row:
                 raw = row[0].strip()
-                if not raw or raw.lower() == "profile link":
+                if not raw or raw.lower() in ("profile link", "profile_link", "username"):
                     continue
                 username = extract_username(raw)
+                university = row[1].strip() if len(row) > 1 else ""
                 if username:
-                    profiles.append(username)
+                    profiles.append({
+                        "username": username,
+                        "university": university,
+                    })
 
     log.info(f"Loaded {len(profiles)} profiles")
     return profiles
@@ -401,7 +405,7 @@ def run():
     sent = load_sent(SENT_FILE)
 
     # Filter already-sent profiles
-    remaining = [p for p in profiles if p not in sent]
+    remaining = [p for p in profiles if p["username"] not in sent]
     console.print(f"[info]Profiles to process:[/] {len(remaining)} / {len(profiles)}")
 
     if not remaining:
@@ -429,7 +433,9 @@ def run():
             total = min(len(remaining), MAX_MESSAGES)
             task = progress.add_task("Sending messages", total=total)
 
-            for username in remaining:
+            for profile in remaining:
+                username = profile["username"]
+                personalized_message = message.replace("{university}", profile["university"])
                 if count >= MAX_MESSAGES:
                     console.print(
                         f"\n[warning]Reached max messages limit ({MAX_MESSAGES})[/]"
@@ -446,7 +452,7 @@ def run():
                 if find_and_click_message_button(driver):
                     random_delay(3, 6)
 
-                    if send_message(driver, message):
+                    if send_message(driver, personalized_message):
                         sent.add(username)
                         save_sent(SENT_FILE, sent)
                         count += 1
