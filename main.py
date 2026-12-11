@@ -259,9 +259,9 @@ def login(driver):
     console.print("[info]Entering credentials...[/]")
 
     username_field = WebDriverWait(driver, 15).until(
-        EC.visibility_of_element_located((By.NAME, "username"))
+        EC.visibility_of_element_located((By.NAME, "email"))
     )
-    password_field = driver.find_element(By.NAME, "password")
+    password_field = driver.find_element(By.NAME, "pass")
 
     username_field.clear()
     username_field.send_keys(INSTAGRAM_EMAIL)
@@ -271,7 +271,7 @@ def login(driver):
     time.sleep(0.5)
 
     # Submit login
-    driver.find_element(By.XPATH, "//button[@type='submit']").click()
+    driver.find_element(By.XPATH, "//div[@role='button']").click()
     console.print("[info]Login submitted.[/]")
 
     random_delay(5, 8)
