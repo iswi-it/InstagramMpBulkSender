@@ -296,14 +296,17 @@ def login(driver):
 
 
 def find_and_click_message_button(driver) -> bool:
-    """Find and click the Message button on a profile page."""
+    """Find and click either profile's Message or Send message button."""
     selectors = [
-        (By.XPATH, "//div[@role='button'][text()='Message']"),
-        (By.XPATH, "//div[text()='Message']/ancestor::*[@role='button']"),
-        (By.XPATH, "//div[text()='Message']"),
-        (By.XPATH, "//button[text()='Message']"),
-        (By.XPATH, "//div[text()='Envoyer un message']"),
-        (By.XPATH, "//div[text()='Envoyer message']"),
+        # Common profile-page button labels
+        (By.XPATH, "//*[@role='button']//*[self::span or self::div][normalize-space()='Message']/ancestor::*[@role='button'][1]"),
+        (By.XPATH, "//*[@role='button']//*[self::span or self::div][normalize-space()='Send message']/ancestor::*[@role='button'][1]"),
+        (By.XPATH, "//*[@role='button']//*[self::span or self::div][normalize-space()='Nachricht senden']/ancestor::*[@role='button'][1]"),
+        # Additional layout/translation fallbacks
+        (By.XPATH, "//div[@role='button'][.//*[normalize-space()='Message' or normalize-space()='Send message' or normalize-space()='Nachricht senden']]"),
+        (By.XPATH, "//button[.//*[normalize-space()='Message' or normalize-space()='Send message' or normalize-space()='Nachricht senden']]"),
+        (By.XPATH, "//div[normalize-space()='Envoyer un message']/ancestor::*[@role='button'][1]"),
+        (By.XPATH, "//div[normalize-space()='Envoyer message']/ancestor::*[@role='button'][1]"),
     ]
 
     for by, selector in selectors:
